@@ -1,0 +1,45 @@
+info:
+  name: 04 Retry same refund
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/v1/refunds"
+  headers:
+    - name: Idempotency-Key
+      value: "{{sandbox_refund_key}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: charge
+        value: "{{sandbox_charge_id}}"
+      - name: amount
+        value: "500"
+  auth:
+    type: bearer
+    token: "{{stripe_test_key}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!/^sk_test_\S+$/.test(bru.interpolate("{{stripe_test_key}}") || "")) {
+          throw new Error("Set stripe_test_key to your sk_test_ secret key in Bruno and select Stripe Sandbox.");
+        }
+        if (!/^re_/.test(bru.getVar("sandbox_refund_id") || "")) {
+          throw new Error("Run the successful sandbox refund request before retrying.");
+        }
+    - type: tests
+      code: |-
+        test("R01: The retry returns the original refund ID", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.getBody().id).to.equal(bru.getVar("sandbox_refund_id"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
