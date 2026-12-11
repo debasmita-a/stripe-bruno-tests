@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   bruno:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: stripe-sandbox
     timeout-minutes: 10
