@@ -1,0 +1,9 @@
+info:
+  name: Payment Decline
+  type: folder
+  seq: 4
+
+request:
+  auth:
+    type: bearer
+    token: "{{stripe_test_key}}"

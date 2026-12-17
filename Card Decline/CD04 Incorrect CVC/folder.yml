@@ -1,0 +1,7 @@
+info:
+  name: CD04 Incorrect CVC
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit

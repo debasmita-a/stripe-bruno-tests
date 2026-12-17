@@ -1,0 +1,7 @@
+info:
+  name: "Card Decline"
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

@@ -1,0 +1,45 @@
+info:
+  name: "01 Create PaymentIntent"
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/v1/payment_intents"
+  auth:
+    type: bearer
+    token: "{{stripe_test_key}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: "amount"
+        value: "1000"
+      - name: "currency"
+        value: "usd"
+      - name: "automatic_payment_methods[enabled]"
+        value: "true"
+      - name: "automatic_payment_methods[allow_redirects]"
+        value: "never"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        bru.setVar("decline_payment_id", "");
+        if (!/^sk_test_\S+$/.test(bru.interpolate("{{stripe_test_key}}") || "") ||
+            bru.interpolate("{{base_url}}") !== "https://api.stripe.com") {
+          throw new Error("Select the Stripe Sandbox environment and check base_url.");
+        }
+    - type: tests
+      code: |-
+        test("New sandbox PaymentIntent requires a payment method", () => {
+          expect(res.getStatus()).to.equal(200);
+          const payment = res.getBody();
+          expect(payment.livemode).to.equal(false);
+          expect(payment.status).to.equal("requires_payment_method");
+          expect(payment.amount).to.equal(1000);
+          expect(payment.amount_received).to.equal(0);
+          expect(payment.currency).to.equal("usd");
+          expect(payment.id).to.match(/^pi_/);
+          bru.setVar("decline_payment_id", payment.id);
+        });

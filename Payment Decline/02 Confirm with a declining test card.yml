@@ -1,0 +1,30 @@
+info:
+  name: 02 Confirm with a declining test card
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/v1/payment_intents/{{decline_payment_id}}/confirm"
+  body:
+    type: form-urlencoded
+    data:
+      - name: payment_method
+        value: pm_card_chargeDeclined
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Stripe declines the test card", () => {
+          expect(res.getStatus()).to.equal(402);
+          expect(res.getBody().error.code).to.equal("card_declined");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

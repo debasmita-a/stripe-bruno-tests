@@ -1,0 +1,34 @@
+info:
+  name: "03 Verify no money was captured"
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{base_url}}/v1/payment_intents/{{decline_payment_id}}"
+  auth:
+    type: bearer
+    token: "{{stripe_test_key}}"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!/^sk_test_\S+$/.test(bru.interpolate("{{stripe_test_key}}") || "") ||
+            bru.interpolate("{{base_url}}") !== "https://api.stripe.com") {
+          throw new Error("Select the Stripe Sandbox environment and check base_url.");
+        }
+        if (!/^pi_/.test(bru.getVar("decline_payment_id") || "")) {
+          throw new Error("Run 01 successfully before using this PaymentIntent.");
+        }
+    - type: tests
+      code: |-
+        test("The declined PaymentIntent captured no money", () => {
+          expect(res.getStatus()).to.equal(200);
+          const payment = res.getBody();
+          expect(payment.id).to.equal(bru.getVar("decline_payment_id"));
+          expect(payment.livemode).to.equal(false);
+          expect(payment.status).to.equal("requires_payment_method");
+          expect(payment.amount_received).to.equal(0);
+          expect(payment.currency).to.equal("usd");
+        });

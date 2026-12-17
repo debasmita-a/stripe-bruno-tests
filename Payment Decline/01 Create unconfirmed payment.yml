@@ -1,0 +1,42 @@
+info:
+  name: 01 Create unconfirmed payment
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/v1/payment_intents"
+  body:
+    type: form-urlencoded
+    data:
+      - name: amount
+        value: "1000"
+      - name: currency
+        value: usd
+      - name: automatic_payment_methods[enabled]
+        value: "true"
+      - name: automatic_payment_methods[allow_redirects]
+        value: never
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        bru.setVar("decline_payment_id", "");
+
+        test("Created an unconfirmed sandbox payment", () => {
+          expect(res.getStatus()).to.equal(200);
+          const payment = res.getBody();
+          expect(payment.livemode).to.equal(false);
+          expect(payment.status).to.equal("requires_payment_method");
+          expect(payment.id).to.match(/^pi_/);
+          bru.setVar("decline_payment_id", payment.id);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

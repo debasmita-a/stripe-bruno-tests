@@ -1,0 +1,7 @@
+info:
+  name: CD06 Recover with a valid card
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit

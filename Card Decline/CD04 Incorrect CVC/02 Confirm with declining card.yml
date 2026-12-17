@@ -1,0 +1,35 @@
+info:
+  name: "02 Confirm with declining card"
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/v1/payment_intents/{{decline_payment_id}}/confirm"
+  auth:
+    type: bearer
+    token: "{{stripe_test_key}}"
+  body:
+    type: form-urlencoded
+    data:
+      - name: "payment_method"
+        value: "pm_card_chargeDeclinedIncorrectCvc"
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!/^sk_test_\S+$/.test(bru.interpolate("{{stripe_test_key}}") || "") ||
+            bru.interpolate("{{base_url}}") !== "https://api.stripe.com") {
+          throw new Error("Select the Stripe Sandbox environment and check base_url.");
+        }
+        if (!/^pi_/.test(bru.getVar("decline_payment_id") || "")) {
+          throw new Error("Run 01 successfully before using this PaymentIntent.");
+        }
+    - type: tests
+      code: |-
+        test("CD04 Incorrect CVC returns the expected error", () => {
+          expect(res.getStatus()).to.equal(402);
+          const error = res.getBody().error;
+          expect(error.code).to.equal("incorrect_cvc");
+        });
